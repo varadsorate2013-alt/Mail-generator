@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulk Email Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:wght@400;600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fafaf8;
+      --bg2: #f2f1ee;
+      --bg3: #e8e7e2;
+      --text: #1a1a18;
+      --text2: #5a5a55;
+      --text3: #9a9a93;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.18);
+      --accent: #1a1a18;
+      --accent-text: #fafaf8;
+      --success-bg: #eaf3de;
+      --success-text: #3b6d11;
+      --error-bg: #fcebeb;
+      --error-text: #a32d2d;
+      --info-bg: #e6f1fb;
+      --info-text: #185fa5;
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg2: #252523;
+        --bg3: #2e2e2b;
+        --text: #f0efe8;
+        --text2: #a0a098;
+        --text3: #66665f;
+        --border: rgba(255,255,255,0.08);
+        --border2: rgba(255,255,255,0.15);
+        --accent: #f0efe8;
+        --accent-text: #1c1c1a;
+        --success-bg: #17340a;
+        --success-text: #c0dd97;
+        --error-bg: #2a1010;
+        --error-text: #f09595;
+        --info-bg: #042c53;
+        --info-text: #85b7eb;
+      }
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    header {
+      border-bottom: 0.5px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .header-badge {
+      font-size: 12px;
+      color: var(--text2);
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .page-title {
+      font-family: 'Fraunces', serif;
+      font-size: 32px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .page-sub {
+      color: var(--text2);
+      font-size: 15px;
+      margin-bottom: 2.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      border-bottom: 0.5px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .tab {
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text2);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      padding: 10px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      background: var(--bg2);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--text3);
+    }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .field { margin-bottom: 1rem; }
+    .field:last-child { margin-bottom: 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 0.5px solid var(--border2);
+      background: var(--bg);
+      color: var(--text);
+      transition: all 0.15s;
+      font-family: inherit;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--bg2); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      width: 100%;
+      justify-content: center;
+      padding: 13px;
+      font-size: 15px;
+    }
+
+    .btn-primary:hover { opacity: 0.85; background: var(--accent); }
+    .btn-sm { padding: 6px 13px; font-size: 13px; }
+
+    .tone-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .tone-btn {
+      padding: 7px 14px;
+      border-radius: 99px;
+      border: 0.5px solid var(--border2);
+      background: var(--bg2);
+      color: var(--text2);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .tone-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .prospect-header {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.4fr 36px;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .prospect-header span {
+      font-size: 12px;
+      color: var(--text3);
+      font-weight: 500;
+    }
+
+    .prospect-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.4fr 36px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .prospect-row input { margin: 0; }
+
+    .remove-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border);
+      background: none;
+      color: var(--text3);
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .remove-btn:hover { color: var(--error-text); border-color: var(--error-text); }
+
+    .status {
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+    }
+
+    .status.info { background: var(--info-bg); color: var(--info-text); }
+    .status.success { background: var(--success-bg); color: var(--success-text); }
+    .status.error { background: var(--error-bg); color: var(--error-text); }
+
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: var(--accent-text);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result-card {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 12px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .result-prospect {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .result-subject {
+      font-size: 13px;
+      color: var(--text2);
+      border-bottom: 0.5px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .result-body {
+      font-size: 14px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mono {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      word-break: break-all;
+      color: var(--text);
+      margin: 8px 0;
+    }
+
+    .code-block {
+      font-family: 'DM Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--text);
+      margin: 10px 0;
+    }
+
+    .api-key-warning {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 13px;
+      margin-bottom: 1.25rem;
+      line-height: 1.6;
+    }
+
+    .section-divider {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 2rem 0 1rem;
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.2s;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+      .prospect-header, .prospect-row { grid-template-columns: 1fr 1fr auto; }
+      .prospect-header span:nth-child(3), .prospect-row input:nth-child(3) { display: none; }
+      header { padding: 1rem; }
+      main { padding: 1.5rem 1rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">MailForge</span>
+  <span class="header-badge">Powered by Claude AI</span>
+</header>
+
+<main>
+  <h1 class="page-title">Bulk Email Generator</h1>
+  <p class="page-sub">Write personalized cold outreach at scale — paste prospects, hit generate.</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('generate')">Generate Emails</button>
+    <button class="tab" onclick="switchTab('api')">API Key & Apps Script</button>
+    <button class="tab" onclick="switchTab('settings')">Settings</button>
+  </div>
+
+  <!-- GENERATE TAB -->
+  <div id="panel-generate" class="panel active">
+    <div class="card">
+      <div class="card-title">Your details</div>
+      <div class="row">
+        <div class="field">
+          <label>Your name</label>
+          <input type="text" id="sender-name" placeholder="e.g. Varad from INDIS" />
+        </div>
+        <div class="field">
+          <label>Your company / product</label>
+          <input type="text" id="sender-company" placeholder="e.g. INDIS — Indian perfumes" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Email goal</label>
+        <textarea id="email-goal" rows="2" placeholder="e.g. Reach out to boutique store owners to stock INDIS perfumes. Emphasize Indian heritage and ingredient quality."></textarea>
+      </div>
+      <div class="field" style="margin-bottom: 0;">
+        <label>Tone</label>
+        <div class="tone-grid">
+          <button class="tone-btn active" data-tone="professional warm">Professional & warm</button>
+          <button class="tone-btn" data-tone="bold and direct">Bold & direct</button>
+          <button class="tone-btn" data-tone="friendly casual">Friendly & casual</button>
+          <button class="tone-btn" data-tone="luxury refined">Luxury & refined</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <div class="card-title" style="margin: 0;">Prospects</div>
+        <button class="btn btn-sm" onclick="addProspect()">+ Add row</button>
+      </div>
+      <div class="prospect-header">
+        <span>Name *</span>
+        <span>Company</span>
+        <span>Custom context</span>
+        <span></span>
+      </div>
+      <div id="prospects-list"></div>
+      <button class="btn btn-sm" onclick="addProspect()" style="margin-top: 4px;">+ Add prospect</button>
+    </div>
+
+    <div id="gen-status"></div>
+
+    <button class="btn btn-primary" onclick="generateEmails()" id="gen-btn">
+      Generate emails
+    </button>
+
+    <div id="results" style="margin-top: 1.5rem;"></div>
+  </div>
+
+  <!-- API TAB -->
+  <div id="panel-api" class="panel">
+    <div class="api-key-warning">
+      Your Anthropic API key is stored only in your browser (localStorage). It is never sent anywhere except directly to Anthropic's API. Never share your key publicly.
+    </div>
+
+    <div class="card">
+      <div class="card-title">Anthropic API key</div>
+      <label>Paste your key from console.anthropic.com</label>
+      <div style="display: flex; gap: 8px;">
+        <input type="password" id="anthropic-key-input" placeholder="sk-ant-..." style="flex: 1;" />
+        <button class="btn btn-sm" onclick="saveApiKey()">Save</button>
+      </div>
+      <div id="key-status" style="margin-top: 8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your generated app key</div>
+      <p style="font-size: 13px; color: var(--text2); margin-bottom: 10px;">Use this as a reference token when calling from Google Apps Script.</p>
+      <div class="mono" id="app-key-display">—</div>
+      <div style="display: flex; gap: 8px; margin-top: 8px;">
+        <button class="btn btn-sm" onclick="generateAppKey()">Generate new key</button>
+        <button class="btn btn-sm" onclick="copyText(document.getElementById('app-key-display').textContent)">Copy</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Google Apps Script code</div>
+      <p style="font-size: 13px; color: var(--text2); margin-bottom: 10px;">Paste this into your Apps Script project. It calls this page's endpoint URL directly.</p>
+      <div class="code-block" id="apps-script-code">// Save your Anthropic API key first to generate code</div>
+      <button class="btn btn-sm" onclick="copyText(document.getElementById('apps-script-code').textContent)" style="margin-top: 8px;">Copy code</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">How it works</div>
+      <div style="font-size: 14px; color: var(--text2); line-height: 1.8;">
+        <p style="margin-bottom: 8px;">1. Save your Anthropic API key in Settings.</p>
+        <p style="margin-bottom: 8px;">2. Use the Generate tab manually, <em>or</em> call the generator from Apps Script using the code above.</p>
+        <p style="margin-bottom: 8px;">3. Apps Script sends prospect data → this page (or your own endpoint) calls Claude → returns emails as JSON.</p>
+        <p>4. Apps Script can then auto-send via Gmail using <code style="font-family: 'DM Mono', monospace; font-size: 12px; background: var(--bg3); padding: 2px 6px; border-radius: 4px;">GmailApp.sendEmail()</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div id="panel-settings" class="panel">
+    <div class="card">
+      <div class="card-title">Saved defaults</div>
+      <div class="field">
+        <label>Default sender name</label>
+        <input type="text" id="default-name" placeholder="e.g. Varad from INDIS" />
+      </div>
+      <div class="field">
+        <label>Default company</label>
+        <input type="text" id="default-company" placeholder="e.g. INDIS — Indian perfumes" />
+      </div>
+      <div class="field">
+        <label>Default email goal</label>
+        <textarea id="default-goal" rows="3" placeholder="Your standard outreach context..."></textarea>
+      </div>
+      <button class="btn btn-sm" onclick="saveDefaults()">Save defaults</button>
+    </div>
+  </div>
+</main>
+
+<div class="copy-toast" id="toast">Copied!</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────
+  let prospects = [
+    { name: '', company: '', context: '' },
+    { name: '', company: '', context: '' },
+    { name: '', company: '', context: '' }
+  ];
+  let selectedTone = 'professional warm';
+  let generatedEmails = [];
+
+  // ── Init ───────────────────────────────────────────────────────────
+  window.addEventListener('DOMContentLoaded', () => {
+    loadDefaults();
+    renderProspects();
+    loadApiKey();
+    loadAppKey();
+
+    document.querySelectorAll('.tone-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        selectedTone = this.dataset.tone;
+      });
+    });
+  });
+
+  // ── Defaults ───────────────────────────────────────────────────────
+  function loadDefaults() {
+    const d = JSON.parse(localStorage.getItem('mailforge_defaults') || '{}');
+    if (d.name) document.getElementById('sender-name').value = d.name;
+    if (d.company) document.getElementById('sender-company').value = d.company;
+    if (d.goal) document.getElementById('email-goal').value = d.goal;
+    if (d.name) document.getElementById('default-name').value = d.name;
+    if (d.company) document.getElementById('default-company').value = d.company;
+    if (d.goal) document.getElementById('default-goal').value = d.goal;
+  }
+
+  function saveDefaults() {
+    const d = {
+      name: document.getElementById('default-name').value,
+      company: document.getElementById('default-company').value,
+      goal: document.getElementById('default-goal').value
+    };
+    localStorage.setItem('mailforge_defaults', JSON.stringify(d));
+    document.getElementById('sender-name').value = d.name;
+    document.getElementById('sender-company').value = d.company;
+    document.getElementById('email-goal').value = d.goal;
+    showToast('Defaults saved!');
+  }
+
+  // ── API Key ────────────────────────────────────────────────────────
+  function loadApiKey() {
+    const k = localStorage.getItem('mailforge_anthropic_key') || '';
+    if (k) {
+      document.getElementById('anthropic-key-input').value = k;
+      document.getElementById('key-status').innerHTML = '<span style="color: var(--success-text); font-size: 13px;">Key saved.</span>';
+      updateAppsScriptCode();
+    }
+  }
+
+  function saveApiKey() {
+    const k = document.getElementById('anthropic-key-input').value.trim();
+    if (!k.startsWith('sk-ant-')) {
+      document.getElementById('key-status').innerHTML = '<span style="color: var(--error-text); font-size: 13px;">Key should start with sk-ant-</span>';
+      return;
+    }
+    localStorage.setItem('mailforge_anthropic_key', k);
+    document.getElementById('key-status').innerHTML = '<span style="color: var(--success-text); font-size: 13px;">Saved successfully.</span>';
+    updateAppsScriptCode();
+  }
+
+  function loadAppKey() {
+    const k = localStorage.getItem('mailforge_app_key') || '';
+    if (k) document.getElementById('app-key-display').textContent = k;
+  }
+
+  function generateAppKey() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    const key = 'mfg_' + Array.from({ length: 40 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    localStorage.setItem('mailforge_app_key', key);
+    document.getElementById('app-key-display').textContent = key;
+    updateAppsScriptCode();
+  }
+
+  function updateAppsScriptCode() {
+    const pageUrl = window.location.href.split('?')[0];
+    const appKey = localStorage.getItem('mailforge_app_key') || 'YOUR_APP_KEY';
+    const anthropicKey = localStorage.getItem('mailforge_anthropic_key') || 'YOUR_ANTHROPIC_KEY';
+
+    document.getElementById('apps-script-code').textContent =
+`// MailForge — Google Apps Script Integration
+// Paste this in your Apps Script editor and run generateAndSend()
+
+var ANTHROPIC_API_KEY = "${anthropicKey}";
+var MAILFORGE_URL = "${pageUrl}";
+
+var CONFIG = {
+  senderName: "Varad from INDIS",
+  senderCompany: "INDIS Indian Perfumes",
+  emailGoal: "Introduce INDIS to boutique store owners. Emphasize Indian heritage and ingredient quality.",
+  tone: "luxury refined"
+};
+
+var PROSPECTS = [
+  { name: "Priya Mehta", company: "The Scent Room", context: "Stocks niche Indian brands" },
+  { name: "Rahul Joshi", company: "Aura Boutique", context: "Met at Mumbai expo 2025" },
+  { name: "Sneha Kapoor", company: "Bloom & Co", context: "Interested in sustainable brands" }
+];
+
+function generateEmails() {
+  var prompt = "You are a cold email copywriter. Generate " + PROSPECTS.length + " personalized cold outreach emails.\\n\\n" +
+    "Sender: " + CONFIG.senderName + " from " + CONFIG.senderCompany + "\\n" +
+    "Goal: " + CONFIG.emailGoal + "\\n" +
+    "Tone: " + CONFIG.tone + "\\n\\n" +
+    "Prospects:\\n" + PROSPECTS.map(function(p, i) {
+      return (i+1) + ". Name: " + p.name + ", Company: " + p.company + ", Context: " + p.context;
+    }).join("\\n") + "\\n\\n" +
+    "Respond ONLY with a valid JSON array:\\n" +
+    '[{"prospect":"Name","subject":"Subject","body":"Email body"}]';
+
+  var payload = {
+    model: "claude-sonnet-4-20250514",
+    max_tokens: 1500,
+    messages: [{ role: "user", content: prompt }]
+  };
+
+  var options = {
+    method: "post",
+    contentType: "application/json",
+    headers: { "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  };
+
+  var response = UrlFetchApp.fetch("https://api.anthropic.com/v1/messages", options);
+  var data = JSON.parse(response.getContentText());
+  var text = data.content.map(function(b) { return b.text || ""; }).join("");
+  return JSON.parse(text.replace(/\`\`\`json|\`\`\`/g, "").trim());
+}
+
+function generateAndSend() {
+  var emails = generateEmails();
+  emails.forEach(function(email) {
+    Logger.log("--- " + email.prospect + " ---");
+    Logger.log("Subject: " + email.subject);
+    Logger.log(email.body);
+    // To actually send, uncomment below and add email addresses:
+    // GmailApp.sendEmail("prospect@email.com", email.subject, email.body);
+  });
+  Logger.log("Done! Generated " + emails.length + " emails.");
+}`;
+  }
+
+  // ── Prospects ──────────────────────────────────────────────────────
+  function renderProspects() {
+    document.getElementById('prospects-list').innerHTML = prospects.map((p, i) => `
+      <div class="prospect-row">
+        <input type="text" placeholder="Full name" value="${escHtml(p.name)}" oninput="prospects[${i}].name=this.value" />
+        <input type="text" placeholder="Company" value="${escHtml(p.company)}" oninput="prospects[${i}].company=this.value" />
+        <input type="text" placeholder="e.g. met at trade show" value="${escHtml(p.context)}" oninput="prospects[${i}].context=this.value" />
+        <button class="remove-btn" onclick="removeProspect(${i})" title="Remove">×</button>
+      </div>
+    `).join('');
+  }
+
+  function addProspect() {
+    prospects.push({ name: '', company: '', context: '' });
+    renderProspects();
+  }
+
+  function removeProspect(i) {
+    if (prospects.length > 1) { prospects.splice(i, 1); renderProspects(); }
+  }
+
+  function escHtml(s) { return (s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+  // ── Generate ───────────────────────────────────────────────────────
+  async function generateEmails() {
+    const senderName = document.getElementById('sender-name').value.trim();
+    const senderCompany = document.getElementById('sender-company').value.trim();
+    const emailGoal = document.getElementById('email-goal').value.trim();
+    const anthropicKey = localStorage.getItem('mailforge_anthropic_key') || '';
+
+    if (!anthropicKey) {
+      setStatus('Please add your Anthropic API key in the <strong>API Key & Apps Script</strong> tab first.', 'error');
+      return;
+    }
+    if (!senderName || !senderCompany || !emailGoal) {
+      setStatus('Please fill in your name, company, and email goal.', 'error');
+      return;
+    }
+
+    const valid = prospects.filter(p => p.name.trim());
+    if (!valid.length) {
+      setStatus('Add at least one prospect with a name.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('gen-btn');
+    btn.innerHTML = '<div class="spinner"></div> Generating...';
+    btn.disabled = true;
+    setStatus('', '');
+    document.getElementById('results').innerHTML = '';
+    generatedEmails = [];
+
+    const prompt = `You are a cold email copywriter. Generate ${valid.length} personalized cold outreach emails.
+
+Sender: ${senderName} from ${senderCompany}
+Goal: ${emailGoal}
+Tone: ${selectedTone}
+
+Prospects:
+${valid.map((p, i) => `${i + 1}. Name: ${p.name}, Company: ${p.company || 'unknown'}, Context: ${p.context || 'none provided'}`).join('\n')}
+
+Write a short, punchy email for each prospect (3-4 paragraphs max). Personalize meaningfully using their name, company, and context. Make each email feel hand-written, not templated.
+
+Respond ONLY with a valid JSON array, no markdown, no preamble:
+[{"prospect":"Name","subject":"Subject line","body":"Full email body"}]`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': anthropicKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1500,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const text = data.content.map(b => b.text || '').join('');
+      generatedEmails = JSON.parse(text.replace(/```json|```/g, '').trim());
+
+      document.getElementById('results').innerHTML = generatedEmails.map((e, i) => `
+        <div class="result-card">
+          <div class="result-header">
+            <span class="result-prospect">${e.prospect}</span>
+            <span class="badge">Ready</span>
+          </div>
+          <div class="result-subject"><strong>Subject:</strong> ${e.subject}</div>
+          <div class="result-body">${e.body}</div>
+          <div class="result-actions">
+            <button class="btn btn-sm" onclick="copyEmail(${i})">Copy email</button>
+          </div>
+        </div>
+      `).join('');
+
+      setStatus(`${generatedEmails.length} email${generatedEmails.length > 1 ? 's' : ''} generated successfully.`, 'success');
+    } catch (err) {
+      setStatus('Error: ' + err.message, 'error');
+    }
+
+    btn.innerHTML = 'Generate emails';
+    btn.disabled = false;
+  }
+
+  function copyEmail(i) {
+    const e = generatedEmails[i];
+    copyText(`Subject: ${e.subject}\n\n${e.body}`);
+  }
+
+  // ── Utilities ──────────────────────────────────────────────────────
+  function setStatus(msg, type) {
+    const el = document.getElementById('gen-status');
+    el.innerHTML = msg ? `<div class="status ${type}">${msg}</div>` : '';
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', ['generate', 'api', 'settings'][i] === tab);
+    });
+    ['generate', 'api', 'settings'].forEach(p => {
+      document.getElementById('panel-' + p).classList.toggle('active', p === tab);
+    });
+  }
+
+  function copyText(text) {
+    navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+</script>
+</body>
+</html>
